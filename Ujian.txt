@@ -1,0 +1,371 @@
+FormActivity
+
+package edu.uph.m24si1.aplikasi24si2;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class FormActivity extends AppCompatActivity {
+
+    EditText etNama, etEmail, etNoHp;
+    Button btnSubmit;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_form);
+
+        etNama = findViewById(R.id.etNama);
+        etEmail = findViewById(R.id.etEmail);
+        etNoHp = findViewById(R.id.etNoHp);
+        btnSubmit = findViewById(R.id.btnSubmit);
+
+        btnSubmit.setOnClickListener(v -> {
+
+            String nama = etNama.getText().toString().trim();
+            String email = etEmail.getText().toString().trim();
+            String noHp = etNoHp.getText().toString().trim();
+
+            // Validasi Nama
+            if (nama.isEmpty()) {
+                etNama.setError("Nama wajib diisi");
+                etNama.requestFocus();
+                return;
+            }
+
+            // Validasi Email
+            if (email.isEmpty()) {
+                etEmail.setError("Email wajib diisi");
+                etEmail.requestFocus();
+                return;
+            }
+
+            if (!email.endsWith("@gmail.com")) {
+                etEmail.setError("Email harus menggunakan @gmail.com");
+                etEmail.requestFocus();
+                return;
+            }
+
+            // Validasi Nomor HP
+            if (noHp.isEmpty()) {
+                etNoHp.setError("Nomor HP wajib diisi");
+                etNoHp.requestFocus();
+                return;
+            }
+
+            // Hanya boleh angka
+            if (!noHp.matches("\\d+")) {
+                etNoHp.setError("Nomor HP hanya boleh angka");
+                etNoHp.requestFocus();
+                return;
+            }
+
+            // Harus 12-13 digit
+            if (noHp.length() < 12 || noHp.length() > 13) {
+                etNoHp.setError("Nomor HP harus 12-13 digit");
+                etNoHp.requestFocus();
+                return;
+            }
+
+            // Popup berhasil
+            new AlertDialog.Builder(FormActivity.this)
+                    .setTitle("Berhasil")
+                    .setMessage("Data berhasil disimpan")
+                    .setCancelable(false)
+                    .setPositiveButton("Ok", (dialog, which) -> {
+
+                        // Kembali ke halaman awal
+                        Intent intent = new Intent(
+                                FormActivity.this,
+                                MainActivity.class
+                        );
+
+                        startActivity(intent);
+                        finish();
+                    })
+                    .show();
+        });
+    }
+}
+
+HitungActivity
+
+package edu.uph.m24si1.aplikasi24si2;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class HitungActivity extends AppCompatActivity {
+
+    EditText etTinggi, etBerat;
+    Button btnHitungIdeal, btnKembali;
+    TextView tvHasil;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_hitung);
+
+        etTinggi = findViewById(R.id.etTinggi);
+        etBerat = findViewById(R.id.etBerat);
+        btnHitungIdeal = findViewById(R.id.btnHitungIdeal);
+        btnKembali = findViewById(R.id.btnKembali);
+        tvHasil = findViewById(R.id.tvHasil);
+
+        // Tombol Hitung
+        btnHitungIdeal.setOnClickListener(v -> {
+
+            String tinggiStr = etTinggi.getText().toString().trim();
+            String beratStr = etBerat.getText().toString().trim();
+
+            if (tinggiStr.isEmpty()) {
+                etTinggi.setError("Masukkan tinggi badan");
+                etTinggi.requestFocus();
+                return;
+            }
+
+            if (beratStr.isEmpty()) {
+                etBerat.setError("Masukkan berat badan");
+                etBerat.requestFocus();
+                return;
+            }
+
+            double tinggi = Double.parseDouble(tinggiStr);
+            double berat = Double.parseDouble(beratStr);
+
+            // Rumus Broca
+            double beratIdeal = (tinggi - 100) - ((tinggi - 100) * 0.1);
+
+            String status;
+
+            if (berat < beratIdeal - 5) {
+                status = "Kurus";
+            } else if (berat > beratIdeal + 5) {
+                status = "Gemuk";
+            } else {
+                status = "Ideal";
+            }
+
+            tvHasil.setText(
+                    "Berat Ideal : " +
+                            String.format("%.1f", beratIdeal) +
+                            " kg\n\nStatus : " + status
+            );
+        });
+
+        // Tombol Kembali
+        btnKembali.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    HitungActivity.this,
+                    MainActivity.class
+            );
+
+            startActivity(intent);
+            finish();
+        });
+    }
+}
+
+MainActivity
+
+package edu.uph.m24si1.aplikasi24si2;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    Button btnForm, btnHitung;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        btnForm = findViewById(R.id.btnForm);
+        btnHitung = findViewById(R.id.btnHitung);
+
+        // Tombol Form
+        btnForm.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    FormActivity.class
+            );
+            startActivity(intent);
+        });
+
+        // Tombol Hitung Berat Badan Ideal
+        btnHitung.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    HitungActivity.class
+            );
+            startActivity(intent);
+        });
+    }
+}
+
+AndroidManifest
+
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Aplikasi24SI2">
+
+        <!-- Form Activity -->
+        <activity
+            android:name="edu.uph.m24si1.aplikasi24si2.FormActivity"
+            android:exported="false" />
+
+        <!-- Hitung Activity -->
+        <activity
+            android:name="edu.uph.m24si1.aplikasi24si2.HitungActivity"
+            android:exported="false" />
+
+        <!-- Main Activity -->
+        <activity
+            android:name="edu.uph.m24si1.aplikasi24si2.MainActivity"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+    </application>
+
+</manifest>
+
+activity_form.xml
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp"
+    android:orientation="vertical">
+
+    <EditText
+        android:id="@+id/etNama"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Nama"/>
+
+    <EditText
+        android:id="@+id/etEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Email"/>
+
+    <EditText
+        android:id="@+id/etNoHp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Nomor HP"/>
+
+    <Button
+        android:id="@+id/btnSubmit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Submit"/>
+
+</LinearLayout>
+
+
+activity_hitung.xml
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/etTinggi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Tinggi Badan (cm)"
+        android:inputType="number"/>
+
+    <EditText
+        android:id="@+id/etBerat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Berat Badan (kg)"
+        android:inputType="numberDecimal"/>
+
+    <Button
+        android:id="@+id/btnHitungIdeal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Hitung"/>
+
+    <Button
+        android:id="@+id/btnKembali"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Kembali ke Menu Utama"/>
+
+    <TextView
+        android:id="@+id/tvHasil"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:textSize="18sp"/>
+
+</LinearLayout>
+
+activity_main.xml
+
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <Button
+        android:id="@+id/btnForm"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:text="Isi Form" />
+
+    <Button
+        android:id="@+id/btnHitung"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Hitung Berat Badan Ideal" />
+
+</LinearLayout>
